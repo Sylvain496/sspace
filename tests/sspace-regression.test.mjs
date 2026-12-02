@@ -57,3 +57,18 @@ test('no obvious privileged Supabase secret is embedded in the frontend', () => 
   assert.doesNotMatch(html, /sb_secret_[A-Za-z0-9_-]{20,}/);
   assert.doesNotMatch(html, /service_role['"]?\s*[,=:]\s*['"][A-Za-z0-9_-]{20,}/i);
 });
+
+test('login consumes the returned Supabase session and user before entering the app', () => {
+  assert.match(html, /signInWithPassword\(\{email,password\}\)/);
+  assert.match(html, /const session=result\?\.data\?\.session,user=result\?\.data\?\.user/);
+  assert.match(html, /else\{await enterApp\(user\)\}/);
+  assert.match(html, /Connexion reçue, mais aucune session ou aucun utilisateur/);
+});
+
+test('session persistence, restoration and profile startup failures are visible', () => {
+  assert.match(html, /persistSession:true/);
+  assert.match(html, /auth\.getSession\(\)/);
+  assert.match(html, /SSPACE session restore failed:/);
+  assert.match(html, /Connexion réussie, mais le profil SSPACE n’a pas pu être chargé/);
+  assert.match(html, /SSPACE enterApp failed:/);
+});
