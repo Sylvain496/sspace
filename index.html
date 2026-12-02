@@ -1150,7 +1150,7 @@ let feedLoadInProgress=false;
 async function loadFeed(append=false){
  if(feedLoadInProgress)return;
  feedLoadInProgress=true;
- const next=append?feedLimit+24:24;
+ const next=append?feedLimit+24:feedLimit;
  try{
   const {data,error}=await db.from('posts').select('id,user_id,title,content,image_url,media_url,media_type,poll_question,created_at,profiles(username,display_name,avatar_url,profile_effect,is_ai_profile),comments(id,user_id,content,created_at,parent_comment_id,profiles(username,display_name,avatar_url,is_ai_profile),comment_likes(user_id)),likes(user_id,reaction_type),poll_options(id,post_id,option_text,post_poll_votes(user_id)),post_mentions(mentioned_user_id,profiles:profiles!post_mentions_mentioned_user_id_fkey(username,display_name,avatar_url))').order('created_at',{ascending:false}).limit(next);
   if(error){$('feedList').innerHTML='<div class="card empty">Impossible de charger le fil : '+esc(error.message)+'</div>';return;}
