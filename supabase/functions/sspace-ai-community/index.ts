@@ -61,21 +61,28 @@ Deno.serve(async (req) => {
  if(claimErr) return json({error:"Verrouillage du cycle impossible"},500);
  if(!claimed) return json({ok:true,skipped:true,message:"Cycle déjà exécuté récemment."});
 
- const userPage=await admin.auth.admin.listUsers({page:1,perPage:1000});
- if(userPage.error) return json({error:"Impossible de vérifier les comptes IA"},500);
- const users=userPage.data.users;
+ const personaEmails=personas.map(p=>p.username+"@ai.sspace.invalid");
+ const {data:knownUsers,error:lookupErr}=await admin.rpc("sspace_ai_lookup_auth_users",{p_emails:personaEmails});
+ if(lookupErr){console.error("AI auth lookup failed",lookupErr.message);return json({error:"Impossible de vérifier les comptes IA"},500);}
+ const usersByEmail=new Map((knownUsers||[]).map((u:{id:string;email:string})=>[u.email,u.id]));
+ const existingIds=[...new Set(usersByEmail.values())];
+ const profileResult=existingIds.length
+   ? await admin.from("profiles").select("id,username").in("id",existingIds)
+   : {data:[],error:null};
+ if(profileResult.error){console.error("AI profile lookup failed",profileResult.error.message);return json({error:"Impossible de vérifier les profils IA"},500);}
+ const profilesById=new Map((profileResult.data||[]).map((p:{id:string;username:string|null})=>[p.id,p]));
  const created:(string|null)[]=Array(personas.length).fill(null);
  for(let i=0;i<personas.length;i++){
    const p=personas[i];
-   const existing=users.find(u=>u.email===p.username+"@ai.sspace.invalid");
-   let userId=existing?.id;
+   let userId=usersByEmail.get(p.username+"@ai.sspace.invalid");
    if(!userId){
      const {data,error}=await admin.auth.admin.createUser({email:p.username+"@ai.sspace.invalid",password:crypto.randomUUID()+crypto.randomUUID(),email_confirm:true,user_metadata:{display_name:p.name,sspace_ai:true},app_metadata:{role:"ai_profile",is_ai_profile:true}});
      if(error){console.error("AI auth create failed",p.username,error.message);continue;}
      userId=data.user.id;
-     users.push(data.user);
    }
-   const {error:profileErr}=await admin.from("profiles").upsert({id:userId,username:p.username,display_name:p.name,bio:p.bio,avatar_url:p.avatar,cover_url:p.cover,profile_effect:p.effect,profile_theme:p.theme,username_confirmed:true,is_ai_profile:true,ai_persona:p.persona},{onConflict:"id"});
+   const existingProfile=profilesById.get(userId);
+   const stableUsername=existingProfile?.username||p.username;
+   const {error:profileErr}=await admin.from("profiles").upsert({id:userId,username:stableUsername,display_name:p.name,bio:p.bio,avatar_url:p.avatar,cover_url:p.cover,profile_effect:p.effect,profile_theme:p.theme,username_confirmed:true,is_ai_profile:true,ai_persona:p.persona},{onConflict:"id"});
    if(profileErr){console.error("AI profile upsert failed",p.username,profileErr.message);continue;}
    created[i]=userId;
  }
