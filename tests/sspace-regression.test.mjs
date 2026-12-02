@@ -79,4 +79,5 @@ test('Android startup defers noncritical network work and keeps the intro non-bl
   assert.match(html, /runLater\(\(\)=>loadFriendRequests\(\)/);
   assert.match(html, /void playIntroSplash\(\)/);
   assert.match(html, /feedLimit=12/);
+  assert.match(html, /const next=append\?feedLimit\+24:feedLimit;/);
 });
