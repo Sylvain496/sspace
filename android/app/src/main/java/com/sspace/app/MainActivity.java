@@ -193,7 +193,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        WebView.resumeTimers();
+        if (webView != null) webView.onResume();
         if (!pendingOverlayUserId.isEmpty() && (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this))) launchFloatingService();
     }
 
@@ -240,11 +240,12 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() {
         if (webView != null) webView.onPause();
-        WebView.pauseTimers();
         super.onPause();
     }
 
     @Override protected void onDestroy() {
+        if (filePathCallback != null) { filePathCallback.onReceiveValue(null); filePathCallback = null; }
+        if (pendingMediaRequest != null) { pendingMediaRequest.deny(); pendingMediaRequest = null; }
         if (webView != null) {
             webView.stopLoading();
             webView.loadUrl("about:blank");
