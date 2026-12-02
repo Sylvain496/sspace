@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const android = await readFile(new URL('../android/app/src/main/java/com/sspace/app/MainActivity.java', import.meta.url), 'utf8');
 
 test('SSPACE document and responsive entry point exist', () => {
   assert.match(html, /<!doctype html>/i);
@@ -80,4 +81,13 @@ test('Android startup defers noncritical network work and keeps the intro non-bl
   assert.match(html, /void playIntroSplash\(\)/);
   assert.match(html, /feedLimit=12/);
   assert.match(html, /const next=append\?feedLimit\+24:feedLimit;/);
+});
+
+
+test('Android WebView lifecycle does not globally pause the floating Messenger', () => {
+  assert.match(android, /webView\.onPause\(\)/);
+  assert.match(android, /webView\.onResume\(\)/);
+  assert.doesNotMatch(android, /WebView\.pauseTimers\(\)/);
+  assert.match(android, /onRenderProcessGone/);
+  assert.match(android, /filePathCallback\.onReceiveValue\(null\)/);
 });
