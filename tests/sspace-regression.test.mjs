@@ -91,3 +91,12 @@ test('Android WebView lifecycle does not globally pause the floating Messenger',
   assert.match(android, /onRenderProcessGone/);
   assert.match(android, /filePathCallback\.onReceiveValue\(null\)/);
 });
+
+
+test('HD visual system preserves sharp typography, mobile rendering and reduced-motion support', () => {
+  assert.match(html, /sspace-hd-visual-quality/);
+  assert.match(html, /-webkit-font-smoothing:antialiased/);
+  assert.match(html, /@media\(max-width:760px\)/);
+  assert.match(html, /prefers-reduced-motion:reduce/);
+  assert.match(html, /:focus-visible/);
+});
