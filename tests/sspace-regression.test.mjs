@@ -72,3 +72,11 @@ test('session persistence, restoration and profile startup failures are visible'
   assert.match(html, /Connexion réussie, mais le profil SSPACE n’a pas pu être chargé/);
   assert.match(html, /SSPACE enterApp failed:/);
 });
+
+
+test('Android startup defers noncritical network work and keeps the intro non-blocking', () => {
+  assert.match(html, /await loadFeed\(\);/);
+  assert.match(html, /runLater\(\(\)=>loadFriendRequests\(\)/);
+  assert.match(html, /void playIntroSplash\(\)/);
+  assert.match(html, /feedLimit=12/);
+});
