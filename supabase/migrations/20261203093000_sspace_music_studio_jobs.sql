@@ -34,12 +34,17 @@ drop policy if exists sspace_music_generation_jobs_read_own on public.sspace_mus
 create policy sspace_music_generation_jobs_read_own
  on public.sspace_music_generation_jobs for select to authenticated
  using(user_id=(select auth.uid()));
-grant select on public.sspace_music_generation_jobs to authenticated;
+drop policy if exists sspace_music_generation_jobs_insert_own on public.sspace_music_generation_jobs;
+create policy sspace_music_generation_jobs_insert_own
+ on public.sspace_music_generation_jobs for insert to authenticated
+ with check(user_id=(select auth.uid()));
+revoke all on table public.sspace_music_generation_jobs from anon,authenticated;
+grant select,insert on public.sspace_music_generation_jobs to authenticated;
 create or replace function public.sspace_create_music_generation_job(
  p_title text,p_prompt text,p_lyrics text default '',p_style text default 'Rap / Hip-hop',
  p_voice text default 'male',p_duration_seconds integer default 90,p_instrumental boolean default false
 ) returns jsonb
-language plpgsql security definer set search_path=''
+language plpgsql security invoker set search_path=''
 as $function$
 declare me uuid := (select auth.uid()); new_job uuid;
 begin
