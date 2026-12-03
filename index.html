@@ -1324,9 +1324,9 @@ function getPostMediaKind(post){
  if(explicit==='link'||explicit==='url')return 'link';
  if(explicit==='poll'||explicit==='sondage')return 'poll';
  const raw=String(post?.media_url||'').split(/[?#]/)[0].toLowerCase();
- if(/\\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/.test(raw))return 'audio';
- if(/\\.(mp4|m4v|mov|webm|ogv|m3u8|mpd|3gp)$/.test(raw))return 'video';
- if(/^https?:\\/\\//i.test(String(post?.media_url||'')))return 'link';
+ if(/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/.test(raw))return 'audio';
+ if(/\.(mp4|m4v|mov|webm|ogv|m3u8|mpd|3gp)$/.test(raw))return 'video';
+ if(/^https?:\/\///i.test(String(post?.media_url||'')))return 'link';
  return '';
 }
 function renderPostCard(p,compact){
