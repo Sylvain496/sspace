@@ -1231,7 +1231,7 @@ function showFeedLoadError(error,append=false){
  host.querySelectorAll('[data-feed-load-error]').forEach(node=>node.remove());
  const html='<div class="card empty feed-load-error" data-feed-load-error role="alert"><b>Le fil n’a pas pu charger les publications.</b><p class="tiny muted">'+esc(message)+'</p><button type="button" class="btn primary" data-feed-retry data-feed-append="'+(append?'true':'false')+'">Réessayer</button></div>';
  if(postsCache.length){host.insertAdjacentHTML('afterbegin',html)}else{host.innerHTML=html}
- const more=$('loadMorePosts');if(more){more.classList.remove('hidden');more.textContent='Réessayer'}
+ const more=$('loadMorePosts');if(more){more.classList.remove('hidden');more.textContent='Réessayer';more.dataset.feedRetryAppend=append?'true':'false'}
 }
 async function loadFeed(append=false){
  if(feedLoadInProgress)return;
@@ -1241,12 +1241,12 @@ async function loadFeed(append=false){
   const {data,error}=await db.from('posts').select('id,user_id,title,content,image_url,media_url,media_type,poll_question,created_at,profiles(username,display_name,avatar_url,profile_effect,is_ai_profile),comments(id,user_id,content,created_at,parent_comment_id,profiles(username,display_name,avatar_url,is_ai_profile),comment_likes(user_id)),likes(user_id,reaction_type),poll_options(id,post_id,option_text,post_poll_votes(user_id)),post_mentions(mentioned_user_id,profiles:profiles!post_mentions_mentioned_user_id_fkey(username,display_name,avatar_url))').order('created_at',{ascending:false}).limit(next);
   if(error){console.error('SSPACE feed query failed:',error);showFeedLoadError(error,append);return;}
   feedLimit=next;postsCache=data||[];renderFeedSorted();
-  const more=$('loadMorePosts');if(more){more.classList.toggle('hidden',postsCache.length<feedLimit);more.textContent='Voir plus de publications'}
+  const more=$('loadMorePosts');if(more){more.classList.toggle('hidden',postsCache.length<feedLimit);more.textContent='Voir plus de publications';more.dataset.feedRetryAppend='false'}
   if(!append){loadSuggestedMembers();loadTrends();loadFriendTagChoices();}
  }catch(e){console.error('SSPACE feed error',e);showFeedLoadError(e,append)}
  finally{feedLoadInProgress=false;}
 }
-$('loadMorePosts').onclick=()=>loadFeed(true);
+$('loadMorePosts').onclick=()=>{const more=$('loadMorePosts');loadFeed(more.dataset.feedRetryAppend==='true')};
 $('feedList').addEventListener('click',e=>{
  const retry=e.target.closest('[data-feed-retry]');if(!retry)return;
  e.preventDefault();loadFeed(retry.dataset.feedAppend==='true');
