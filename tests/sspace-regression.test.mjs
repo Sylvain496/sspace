@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const android = await readFile(new URL('../android/app/src/main/java/com/sspace/app/MainActivity.java', import.meta.url), 'utf8');
 
 test('SSPACE document and responsive entry point exist', () => {
   assert.match(html, /<!doctype html>/i);
@@ -71,4 +72,31 @@ test('session persistence, restoration and profile startup failures are visible'
   assert.match(html, /SSPACE session restore failed:/);
   assert.match(html, /Connexion réussie, mais le profil SSPACE n’a pas pu être chargé/);
   assert.match(html, /SSPACE enterApp failed:/);
+});
+
+
+test('Android startup defers noncritical network work and keeps the intro non-blocking', () => {
+  assert.match(html, /await loadFeed\(\);/);
+  assert.match(html, /runLater\(\(\)=>loadFriendRequests\(\)/);
+  assert.match(html, /void playIntroSplash\(\)/);
+  assert.match(html, /feedLimit=12/);
+  assert.match(html, /const next=append\?feedLimit\+24:feedLimit;/);
+});
+
+
+test('Android WebView lifecycle does not globally pause the floating Messenger', () => {
+  assert.match(android, /webView\.onPause\(\)/);
+  assert.match(android, /webView\.onResume\(\)/);
+  assert.doesNotMatch(android, /WebView\.pauseTimers\(\)/);
+  assert.match(android, /onRenderProcessGone/);
+  assert.match(android, /filePathCallback\.onReceiveValue\(null\)/);
+});
+
+
+test('HD visual system preserves sharp typography, mobile rendering and reduced-motion support', () => {
+  assert.match(html, /sspace-hd-visual-quality/);
+  assert.match(html, /-webkit-font-smoothing:antialiased/);
+  assert.match(html, /@media\(max-width:760px\)/);
+  assert.match(html, /prefers-reduced-motion:reduce/);
+  assert.match(html, /:focus-visible/);
 });

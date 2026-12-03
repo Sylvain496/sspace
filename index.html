@@ -793,6 +793,84 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 </style>
 
+
+<style id="sspace-hd-visual-quality">
+/* SSPACE HD visual refinement — sharper hierarchy, cleaner surfaces, mobile-safe rendering */
+:root{
+  --bg:#070a14;--panel:#10172a;--panel2:#151e35;--line:#2b3858;
+  --text:#f7f8ff;--muted:#b4bfd9;--blue:#69a7ff;--violet:#b58aff;
+  --surface-shadow:0 14px 36px rgba(0,0,0,.28);
+  --surface-highlight:inset 0 1px 0 rgba(255,255,255,.055);
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+body{
+  background:
+    radial-gradient(ellipse at 14% -8%,rgba(62,105,205,.20),transparent 38%),
+    radial-gradient(ellipse at 94% 8%,rgba(133,73,190,.15),transparent 30%),
+    var(--bg);
+  letter-spacing:.005em;
+}
+button,.btn,.navitem,.main-menu-item{ -webkit-tap-highlight-color:transparent; }
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid #8abaff!important;outline-offset:3px;
+}
+.card,.side,.post-card,.feed-card,.chat-panel,.chat-window,.chat-thread,.modal .card{
+  border-color:rgba(119,145,199,.24);
+  box-shadow:var(--surface-shadow),var(--surface-highlight);
+}
+.card,.post-card,.feed-card{background:linear-gradient(155deg,rgba(22,31,55,.98),rgba(13,19,36,.98));}
+.hero{
+  border-color:rgba(151,157,255,.42);
+  box-shadow:0 16px 38px rgba(22,35,84,.24),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.btn,.btn.primary,button.primary{
+  min-height:40px;border-radius:12px;font-weight:750;
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.btn.primary,button.primary{
+  background:linear-gradient(112deg,#347cf4 0%,#665cf3 54%,#9b58e9 100%);
+  box-shadow:0 7px 20px rgba(77,105,244,.25),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.btn:active,button:active{transform:translateY(1px)}
+.navitem,.main-menu-item{transition:background .18s ease,color .18s ease,border-color .18s ease}
+.navitem.active,.main-menu-item.active{
+  background:linear-gradient(100deg,rgba(66,119,235,.24),rgba(153,91,232,.16));
+  box-shadow:inset 3px 0 0 #79aaff;
+}
+img,video,canvas{image-rendering:auto}
+#appView img,.chat-attachment,.profile-avatar img,.post-media img{
+  object-fit:cover;max-width:100%;
+}
+#appView .post-card img,#appView .feed-card img{border-radius:13px}
+#appView .post-card,#appView .feed-card{overflow:hidden}
+input,textarea,select,.field,.compose textarea{
+  color:#f7f8ff;background:rgba(7,12,27,.88);
+  border-color:rgba(127,151,204,.34);
+}
+input::placeholder,textarea::placeholder{color:#98a6c5;opacity:1}
+.muted,.tiny{color:#b4bfd9}
+.top{
+  background:rgba(7,10,20,.94);
+  border-bottom-color:rgba(122,145,196,.22);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+.brand{filter:drop-shadow(0 3px 12px rgba(112,123,255,.16))}
+@media(max-width:760px){
+  body{background:linear-gradient(180deg,#0b1020 0%,#070a14 48%);background-attachment:scroll}
+  .card,.post-card,.feed-card,.side{box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.045)}
+  .top{-webkit-backdrop-filter:none;backdrop-filter:none;background:#090d1b}
+  #appView .layout{gap:10px;padding-top:12px}
+  #appView .card,#appView .post-card,#appView .feed-card{border-radius:15px}
+  #appView .post-card,#appView .feed-card{padding:14px}
+  button,.btn{touch-action:manipulation}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
 <header class="top"><div class="shell topin"><button id="menuToggle" class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button><a class="brand" href="#" aria-label="SSPACE"><svg class="sspace-notebook-logo" viewBox="0 0 52 52" aria-hidden="true"><defs><linearGradient id="nbPage" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#48e6ff"/><stop offset="1" stop-color="#8872ff"/></linearGradient><linearGradient id="nbPen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe45b"/><stop offset="1" stop-color="#ff8b43"/></linearGradient></defs><path class="nb-book" d="M9 10.5Q18 6 26 11v31Q17 37 9 41Z" fill="url(#nbPage)" stroke="#d7faff" stroke-width="1.8" stroke-linejoin="round"/><path class="nb-book" d="M26 11q8-5 17-.5V41q-9-4-17 1Z" fill="#8174ff" stroke="#e4ddff" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 17q5-2 9 0M14 23q5-2 9 0M31 17q5-2 9 0M31 23q5-2 9 0" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".9"/><g class="nb-pencil"><path d="m34 7 5-4 10 10-4 5Z" fill="url(#nbPen)" stroke="#fff0b5" stroke-width="1"/><path d="m34 7-5 5 10 10 5-5Z" fill="#ff9c50" stroke="#ffe3ad" stroke-width="1"/><path d="m29 12-3 9 9-3Z" fill="#ffe6c2"/><path d="m26 21 3-3 3 3-4 2Z" fill="#4d477c"/></g><path class="nb-spark" d="M7 5v5M4.5 7.5h5M46 29v5M43.5 31.5h5" stroke="#ffe45b" stroke-width="2" stroke-linecap="round"/></svg><span class="brand-word"><span class="ss">SS</span>PACE</span></a><div class="top-actions"><span id="headerUser" class="muted tiny"></span><button type="button" id="openHashtagSearch" class="hashtag-search-trigger" aria-label="Rechercher une publication par mot-clic">⌕ <span># Recherche</span></button><button id="openMessageLauncher" class="btn top-message-btn" type="button" aria-label="Ouvrir les messages">✉ Messages</button><button id="headerAuth" class="btn primary">Connexion</button></div></div></header>
@@ -930,7 +1008,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 const SUPABASE_URL='https://sikxoyylihsigzirewmi.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_JAMkNnPlM4_Evk1wKrSgmg_--wnErZj';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
-let currentUser=null,currentProfile=null,signupMode=false,activeView='feed',postsCache=[],feedLimit=24,onlineChannel=null,activeConversation=null,activeChatChannel=null,chatDecor='aurora-night',hasPremium=false,onlineHeartbeat=null,lastActivityAt=Date.now(),isPresenceTracked=false,launcherConversation=null,launcherOtherUser=null,launcherChannel=null,voiceRecorder=null,voiceChunks=[],voiceBlob=null,voicePreviewUrl=null,chatTextStyle='classic',chatTextColor='#f4f6ff',activeTypographyConversation=null,currentPrivateDetails=null,messageAudioContext=null,messageSoundEnabled=(localStorage.getItem('sspace_message_sound')!=='off'),introPlayed=false,introPromise=null,typingTimers=new WeakMap(),typingStates=new WeakMap(),lastIncomingNotified=new Set(),privateNotificationChannel=null,userNotificationChannel=null;const CHAT_TEXT_STYLES=['classic','serif','rounded','typewriter','elegant','pixel'],CHAT_TEXT_COLORS=['#f4f6ff','#70d7ff','#b99aff','#ff8fcf','#8fe3b0','#ffd36e','#ff8a8a'];const busyLikes=new Set(),busyCommentLikes=new Set();
+let currentUser=null,currentProfile=null,signupMode=false,activeView='feed',postsCache=[],feedLimit=12,onlineChannel=null,activeConversation=null,activeChatChannel=null,chatDecor='aurora-night',hasPremium=false,onlineHeartbeat=null,lastActivityAt=Date.now(),isPresenceTracked=false,launcherConversation=null,launcherOtherUser=null,launcherChannel=null,voiceRecorder=null,voiceChunks=[],voiceBlob=null,voicePreviewUrl=null,chatTextStyle='classic',chatTextColor='#f4f6ff',activeTypographyConversation=null,currentPrivateDetails=null,messageAudioContext=null,messageSoundEnabled=(localStorage.getItem('sspace_message_sound')!=='off'),introPlayed=false,introPromise=null,typingTimers=new WeakMap(),typingStates=new WeakMap(),lastIncomingNotified=new Set(),privateNotificationChannel=null,userNotificationChannel=null;const CHAT_TEXT_STYLES=['classic','serif','rounded','typewriter','elegant','pixel'],CHAT_TEXT_COLORS=['#f4f6ff','#70d7ff','#b99aff','#ff8fcf','#8fe3b0','#ffd36e','#ff8a8a'];const busyLikes=new Set(),busyCommentLikes=new Set();
 const reactionEmoji={like:'👍',love:'❤️',haha:'😂',wow:'😮',sad:'😢',angry:'😡',middle_finger:'🖕'};
 let reactionHoldTimer=null,suppressLikeClickFor=null;
 const $=id=>document.getElementById(id);
@@ -1025,7 +1103,7 @@ $('sspaceTourSkip').addEventListener('click',()=>closeSspaceTour(true));
 $('sspaceTourSkipTop').addEventListener('click',()=>closeSspaceTour(true));
 $('restartSspaceTour').addEventListener('click',openSspaceTour);
 
-async function finishEnterApp(){initializeAppPreferences();syncModoAccess();$('usernameSetup').classList.add('hidden');$('profileOnboarding').classList.add('hidden');$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('mobileMessengerShortcut').classList.remove('hidden');$('mobileNav').classList.remove('hidden');$('headerAuth').textContent='Déconnexion';$('headerUser').textContent=currentUser.email||'';showView('feed');startOnlinePresence();startSalon();listenForPrivateCalls();startPrivateMessageNotifications();startUserNotifications();const introTask=playIntroSplash();const entitlementTask=(async()=>{try{const {data,error}=await db.from('premium_entitlements').select('active').eq('user_id',currentUser.id).maybeSingle();hasPremium=!error&&!!data?.active}catch(_){hasPremium=false}})();const startupTasks=await Promise.allSettled([loadFeed(),loadFriendRequests(),entitlementTask,loadLiveAnnouncements(),loadMyModerationStatus()]);startupTasks.forEach((result,index)=>{if(result.status==='rejected')console.warn('SSPACE startup task '+index+' failed:',result.reason)});await introTask;if(currentUser&&!localStorage.getItem('sspace_tour_seen_'+currentUser.id))setTimeout(openSspaceTour,650)}
+async function finishEnterApp(){initializeAppPreferences();syncModoAccess();$('usernameSetup').classList.add('hidden');$('profileOnboarding').classList.add('hidden');$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('mobileMessengerShortcut').classList.remove('hidden');$('mobileNav').classList.remove('hidden');$('headerAuth').textContent='Déconnexion';$('headerUser').textContent=currentUser.email||'';showView('feed');const userId=currentUser.id;void playIntroSplash().catch(error=>console.warn('SSPACE intro failed:',error));await loadFeed();if(currentUser?.id!==userId)return;const runLater=(task,label,delay)=>setTimeout(async()=>{if(!currentUser||currentUser.id!==userId)return;try{await task()}catch(error){console.warn('SSPACE background task '+label+' failed:',error)}},delay);runLater(()=>loadFriendRequests(),'friend requests',250);runLater(async()=>{try{const {data,error}=await db.from('premium_entitlements').select('active').eq('user_id',userId).maybeSingle();hasPremium=!error&&!!data?.active}catch(_){hasPremium=false}},'premium entitlement',650);runLater(()=>loadLiveAnnouncements(),'live announcements',950);runLater(()=>loadMyModerationStatus(),'moderation status',1250);runLater(()=>{startOnlinePresence();startSalon();listenForPrivateCalls();startPrivateMessageNotifications();startUserNotifications()},1600);if(!localStorage.getItem('sspace_tour_seen_'+userId))setTimeout(()=>{if(currentUser?.id===userId)openSspaceTour()},5200)}
 async function loadPrivateDetails(){if(!currentUser)return null;const {data,error}=await db.from('profile_private_details').select('*').eq('user_id',currentUser.id).maybeSingle();if(error){console.warn('Private profile details unavailable',error.message);return currentPrivateDetails}currentPrivateDetails=data;return data}
 async function loadProfile(){let {data,error}=await db.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();if(error){console.error('SSPACE profile load failed:',error);notice('Connexion réussie, mais erreur de chargement du profil : '+error.message);return false}currentProfile=data;if(!data){const uname='membre_'+currentUser.id.replace(/-/g,'').slice(0,10);const res=await db.from('profiles').insert({id:currentUser.id,username:uname,username_confirmed:false,display_name:currentUser.user_metadata?.display_name||'Nouveau membre'}).select().single();if(res.error){toast('Création du profil impossible : '+res.error.message);return}currentProfile=res.data}await loadPrivateDetails();renderProfile();initializeAppPreferences()}
 $('usernameSetupForm').addEventListener('submit',async e=>{e.preventDefault();const username=$('usernameSetupInput').value.trim().replace(/^@/,'').toLowerCase();const err=$('usernameSetupError');err.classList.add('hidden');if(!/^[a-z0-9_]{3,20}$/.test(username)){err.textContent='Choisis 3 à 20 caractères : lettres, chiffres ou _. ';err.classList.remove('hidden');return}const btn=$('usernameSetupSubmit');btn.disabled=true;const {data,error}=await db.from('profiles').update({username,username_confirmed:true}).eq('id',currentUser.id).select().single();btn.disabled=false;if(error){err.textContent=error.code==='23505'?'Ce nom d’utilisateur est déjà pris. Essaie une autre variante.':error.message;err.classList.remove('hidden');return}currentProfile=data;openProfileOnboarding()});
@@ -1150,7 +1228,7 @@ let feedLoadInProgress=false;
 async function loadFeed(append=false){
  if(feedLoadInProgress)return;
  feedLoadInProgress=true;
- const next=append?feedLimit+24:24;
+ const next=append?feedLimit+24:feedLimit;
  try{
   const {data,error}=await db.from('posts').select('id,user_id,title,content,image_url,media_url,media_type,poll_question,created_at,profiles(username,display_name,avatar_url,profile_effect,is_ai_profile),comments(id,user_id,content,created_at,parent_comment_id,profiles(username,display_name,avatar_url,is_ai_profile),comment_likes(user_id)),likes(user_id,reaction_type),poll_options(id,post_id,option_text,post_poll_votes(user_id)),post_mentions(mentioned_user_id,profiles:profiles!post_mentions_mentioned_user_id_fkey(username,display_name,avatar_url))').order('created_at',{ascending:false}).limit(next);
   if(error){$('feedList').innerHTML='<div class="card empty">Impossible de charger le fil : '+esc(error.message)+'</div>';return;}
