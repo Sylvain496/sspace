@@ -1225,18 +1225,32 @@ async function stopOnlinePresence(){if(userNotificationChannel){const notificati
 }
 
 let feedLoadInProgress=false;
+function showFeedLoadError(error,append=false){
+ const message=String(error?.message||error||'Erreur inconnue');
+ const host=$('feedList');if(!host)return;
+ host.querySelectorAll('[data-feed-load-error]').forEach(node=>node.remove());
+ const html='<div class="card empty feed-load-error" data-feed-load-error role="alert"><b>Le fil n’a pas pu charger les publications.</b><p class="tiny muted">'+esc(message)+'</p><button type="button" class="btn primary" data-feed-retry data-feed-append="'+(append?'true':'false')+'">Réessayer</button></div>';
+ if(postsCache.length){host.insertAdjacentHTML('afterbegin',html)}else{host.innerHTML=html}
+ const more=$('loadMorePosts');if(more){more.classList.remove('hidden');more.textContent='Réessayer';more.dataset.feedRetryAppend=append?'true':'false'}
+}
 async function loadFeed(append=false){
  if(feedLoadInProgress)return;
  feedLoadInProgress=true;
  const next=append?feedLimit+24:feedLimit;
  try{
   const {data,error}=await db.from('posts').select('id,user_id,title,content,image_url,media_url,media_type,poll_question,created_at,profiles(username,display_name,avatar_url,profile_effect,is_ai_profile),comments(id,user_id,content,created_at,parent_comment_id,profiles(username,display_name,avatar_url,is_ai_profile),comment_likes(user_id)),likes(user_id,reaction_type),poll_options(id,post_id,option_text,post_poll_votes(user_id)),post_mentions(mentioned_user_id,profiles:profiles!post_mentions_mentioned_user_id_fkey(username,display_name,avatar_url))').order('created_at',{ascending:false}).limit(next);
-  if(error){$('feedList').innerHTML='<div class="card empty">Impossible de charger le fil : '+esc(error.message)+'</div>';return;}
-  feedLimit=next;postsCache=data||[];renderFeedSorted();$('loadMorePosts').classList.toggle('hidden',postsCache.length<feedLimit);
+  if(error){console.error('SSPACE feed query failed:',error);showFeedLoadError(error,append);return;}
+  feedLimit=next;postsCache=data||[];renderFeedSorted();
+  const more=$('loadMorePosts');if(more){more.classList.toggle('hidden',postsCache.length<feedLimit);more.textContent='Voir plus de publications';more.dataset.feedRetryAppend='false'}
   if(!append){loadSuggestedMembers();loadTrends();loadFriendTagChoices();}
- }catch(e){console.error('SSPACE feed error',e);$('feedList').innerHTML='<div class="card empty">Une erreur inattendue empêche de charger le fil. Réessaie.</div>';}
+ }catch(e){console.error('SSPACE feed error',e);showFeedLoadError(e,append)}
  finally{feedLoadInProgress=false;}
 }
+$('loadMorePosts').onclick=()=>{const more=$('loadMorePosts');loadFeed(more.dataset.feedRetryAppend==='true')};
+$('feedList').addEventListener('click',e=>{
+ const retry=e.target.closest('[data-feed-retry]');if(!retry)return;
+ e.preventDefault();loadFeed(retry.dataset.feedAppend==='true');
+});
 
 function renderFeedSorted(){
  const rows=[...postsCache];
@@ -1303,11 +1317,23 @@ function renderCommentThreads(comments,postId){
  const roots=comments.filter(c=>!c.parent_comment_id);
  return roots.map(root=>renderCommentItem(root,postId)+comments.filter(c=>c.parent_comment_id===root.id).map(reply=>renderCommentItem(reply,postId,true)).join('')).join('');
 }
+function getPostMediaKind(post){
+ const explicit=String(post?.media_type||'').toLowerCase().trim();
+ if(explicit.includes('audio'))return 'audio';
+ if(explicit.includes('video'))return 'video';
+ if(explicit==='link'||explicit==='url')return 'link';
+ if(explicit==='poll'||explicit==='sondage')return 'poll';
+ const raw=String(post?.media_url||'').split(/[?#]/)[0].toLowerCase();
+ if(/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/.test(raw))return 'audio';
+ if(/\.(mp4|m4v|mov|webm|ogv|m3u8|mpd|3gp)$/.test(raw))return 'video';
+ if(/^https?:\/\///i.test(String(post?.media_url||'')))return 'link';
+ return '';
+}
 function renderPostCard(p,compact){
  const glowPost=String(p.content||'').startsWith('SSPACE_GLOW_MARKER\n');const displayContent=glowPost?String(p.content||'').slice('SSPACE_GLOW_MARKER\n'.length):p.content;
  const profile=p.profiles||{},name=profile.display_name||profile.username||'Membre',myLike=(p.likes||[]).find(x=>x.user_id===currentUser.id),liked=!!myLike,comments=p.comments||[],options=p.poll_options||[],votes=options.flatMap(o=>o.post_poll_votes||[]),myVote=votes.some(v=>v.user_id===currentUser.id),total=votes.length;
- const poll=p.poll_question?'<div class="poll-card"><h4>📊 '+esc(p.poll_question)+'</h4>'+options.map(o=>{const count=(o.post_poll_votes||[]).length,pct=total?Math.round(count/total*100):0,chosen=(o.post_poll_votes||[]).some(v=>v.user_id===currentUser.id);return '<button type="button" class="poll-choice '+(chosen?'voted':'')+'" data-poll-vote="'+o.id+'" data-poll-post="'+p.id+'" '+(myVote?'disabled':'')+'><span>'+esc(o.option_text)+'<span class="poll-results"><span style="width:'+pct+'%"></span></span></span><small>'+count+' · '+pct+'%</small></button>'}).join('')+'<div class="tiny muted">'+total+' vote(s)'+(myVote?' · Ton vote est enregistré':' · Choisis une réponse')+'</div></div>':'';
- const media=p.media_url?(p.media_type==='audio'?'<audio class="post-media-player" controls preload="none" src="'+esc(p.media_url)+'"></audio>':p.media_type==='video'?'<video class="post-media-player post-video-player" controls playsinline preload="metadata" src="'+esc(p.media_url)+'"></video>':p.media_type==='link'?renderLinkPreview(p.media_url):''):'';
+ const pollQuestion=p.poll_question||(getPostMediaKind(p)==='poll'?p.title:'');const poll=pollQuestion?'<div class="poll-card"><h4>📊 '+esc(pollQuestion)+'</h4>'+options.map(o=>{const count=(o.post_poll_votes||[]).length,pct=total?Math.round(count/total*100):0,chosen=(o.post_poll_votes||[]).some(v=>v.user_id===currentUser.id);return '<button type="button" class="poll-choice '+(chosen?'voted':'')+'" data-poll-vote="'+o.id+'" data-poll-post="'+p.id+'" '+(myVote?'disabled':'')+'><span>'+esc(o.option_text)+'<span class="poll-results"><span style="width:'+pct+'%"></span></span></span><small>'+count+' · '+pct+'%</small></button>'}).join('')+'<div class="tiny muted">'+total+' vote(s)'+(myVote?' · Ton vote est enregistré':' · Choisis une réponse')+'</div></div>':'';
+ const mediaKind=getPostMediaKind(p);const media=p.media_url?(mediaKind==='audio'?'<audio class="post-media-player" controls preload="metadata" src="'+esc(p.media_url)+'"></audio>':mediaKind==='video'?'<video class="post-media-player post-video-player" controls playsinline preload="metadata" src="'+esc(p.media_url)+'"></video>':mediaKind==='link'?renderLinkPreview(p.media_url):''):'';
  const mentions=(p.post_mentions||[]).map(m=>({id:m.mentioned_user_id,name:m.profiles?.display_name||m.profiles?.username,avatar:m.profiles?.avatar_url})).filter(m=>m.id&&m.name);
  return '<article class="card feed-post" data-post="'+p.id+'"><div class="post-head"><button type="button" class="avatar effect-'+avatarEffect(profile.profile_effect)+'" data-open-profile="'+p.user_id+'" aria-label="Voir le profil de '+esc(name)+'">'+(profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="">':esc(initials(name)))+'</button><div><div class="post-author">'+esc(name)+(profile.is_ai_profile?' <span class="ai-account-badge">IA · COMPTE AUTOMATISÉ</span>':'')+'</div><div class="post-meta">@'+esc(profile.username||'membre')+' · '+esc(dateLabel(p.created_at))+'</div></div></div>'+(p.title?'<h3 class="post-title">'+esc(p.title)+'</h3>':'')+'<div class="post-body '+(glowPost?'sspace-published-glow':'')+'">'+renderPostText(displayContent)+'</div>'+(p.image_url?'<img class="post-photo" src="'+esc(p.image_url)+'" alt="Image publiée par '+esc(name)+'" loading="lazy">':'')+media+poll+(mentions.length?'<div class="post-mentions">👥 Identifié : '+mentions.map(m=>'<button type="button" class="post-mention-chip" data-open-profile="'+m.id+'"><span class="mention-avatar">'+(m.avatar?'<img src="'+esc(m.avatar)+'" alt="">':esc(initials(m.name)))+'</span>@'+esc(m.name)+'</button>').join('')+'</div>':'')+'<div class="post-actions"><span class="reaction-wrap"><button type="button" class="action '+(liked?'liked':'')+'" data-like="'+p.id+'">'+(liked?(reactionEmoji[myLike.reaction_type]||'👍'):'♡')+' '+(p.likes||[]).length+' J’aime</button><span class="reaction-picker hidden" data-reaction-picker="'+p.id+'">'+[['like','👍'],['love','❤️'],['haha','😂'],['wow','😮'],['sad','😢'],['angry','😡'],['middle_finger','🖕']].map(([type,emoji])=>'<button type="button" data-react-post="'+p.id+'" data-reaction="'+type+'" aria-label="'+type+'">'+emoji+'</button>').join('')+'</span></span><button class="action" data-comments="'+p.id+'">▢ '+comments.length+' commentaire(s)</button></div><div class="comments" id="comments-'+p.id+'">'+renderCommentThreads(comments,p.id)+'<form class="comment-form" data-comment="'+p.id+'"><input class="field" name="content" maxlength="2000" placeholder="Écrire un commentaire..." required><button class="btn" type="submit">Envoyer</button></form></div></article>'
 }
