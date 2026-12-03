@@ -45,3 +45,11 @@ La page `modules.html` fournit un tableau de bord responsive des douze modules S
 - La boutique charge le catalogue actif et l’accès Premium du membre. Le paiement demeure volontairement désactivé : le catalogue ne fournit pas de tarifs et aucun flux de paiement ni webhook n’est configuré.
 - Migration : `supabase/migrations/20261126153000_sspace_stats_music_rewards_backend.sql`. Une correction du calcul des visites totales est également appliquée dans Supabase.
 - Les fonctions backend exigent une session authentifiée; les tables de récompenses ne permettent pas aux clients d'écrire directement les points ou les badges.
+
+
+## SSPACE Music Studio
+- `music-studio.html` ajoute un studio responsive pour préparer une demande de chanson (titre, description, paroles, style, voix et durée) et consulter les étapes de production.
+- La migration `supabase/migrations/20261203093000_sspace_music_studio_jobs.sql` crée une file de tâches persistante, avec lecture limitée au propriétaire et création via une RPC authentifiée.
+- Les états et pourcentages sont lus depuis la base : l'interface n'invente pas de progression. Le job est conservé si l'utilisateur quitte la page.
+- **Moteur audio à raccorder :** aucun fournisseur de génération musicale n'est configuré dans ce dépôt. Les demandes restent en file `queued` tant qu'un worker serveur compatible n'est pas connecté. Le worker devra mettre à jour les étapes, stocker le MP3 dans `sspace-community-media` et écrire `audio_storage_path` avec le rôle serveur. Ne jamais exposer la clé `service_role` dans le navigateur.
+- Les notifications push lorsque l'application est fermée nécessitent une configuration Web Push distincte; le suivi persistant peut être consulté au retour dans le Studio.
