@@ -8,7 +8,7 @@ on:
       - 'index.html'
       - '.github/workflows/android-apk.yml'
   push:
-    branches: [main, feature/android-floating-chat-overlay]
+    branches: [main, feature/android-floating-chat-overlay, feature/android-home-publishing-v2]
     paths:
       - 'android/**'
       - 'index.html'
