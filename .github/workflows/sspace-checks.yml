@@ -57,6 +57,12 @@ jobs:
           duplicates = sorted(k for k, v in Counter(checker.ids).items() if v > 1)
           if duplicates:
               raise SystemExit("Duplicate HTML IDs: " + ", ".join(duplicates))
+          import re
+          id_set = set(checker.ids)
+          bindings = re.findall(r"""\$\(['"]([^'"]+)['"]\)\.(?:addEventListener|onclick|onsubmit)\s*(?:\(|=)""", source)
+          missing = sorted(set(bindings) - id_set)
+          if missing:
+              raise SystemExit("UI event bindings target missing HTML IDs: " + ", ".join(missing))
           scripts = [x for x in checker.inline_scripts if x.strip()]
           if not scripts:
               raise SystemExit("No inline application script found.")
