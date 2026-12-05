@@ -140,6 +140,25 @@ test('publication composer is centered and remains full-width on mobile', () => 
   assert.match(html, /@media\(max-width:650px\)[\s\S]*?#appView \.layout\{padding-bottom:100px\}/);
 });
 
+test('one startup intro only; the guided tour is never forced as a second screen', () => {
+  assert.equal((html.match(/id="sspaceIntro"/g) || []).length, 1);
+  assert.match(html, /sessionStorage\.getItem\('sspace_intro_seen'\)/);
+  assert.doesNotMatch(html, /setTimeout\(\(\)=>\{if\(currentUser\?\.id===userId\)openSspaceTour\(\)\},5200\)/);
+  assert.match(html, /restartSspaceTour/);
+});
+
+test('guest login controls always return to the authentication screen', () => {
+  assert.match(html, /guestBackToAuth'\)\.onclick/);
+  assert.match(html, /guestCreateAccount'\)\.onclick/);
+  assert.match(html, /headerAuth'\)\.onclick[\s\S]*?guestView'\)\.classList\.add\('hidden'\)/);
+});
+
+test('mobile Messenger has one navigation entry without overlapping floating shortcut', () => {
+  assert.match(html, /id="mobileNav"[\s\S]*?data-view="messages"/);
+  assert.match(html, /\.mobile-messenger-shortcut\{display:none!important\}/);
+  assert.doesNotMatch(html, /if\(messengerEntry\)\{const tryOpen=/);
+});
+
 test('Samsung/mobile rendering limits expensive effects and supports reduced motion', () => {
   assert.match(html, /content-visibility:auto/);
   assert.match(html, /@media\(max-width:650px\) and \(prefers-reduced-motion:no-preference\)/);
