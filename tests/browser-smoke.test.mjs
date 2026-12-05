@@ -37,7 +37,15 @@ test('SSPACE guest flow and mobile navigation work in a real browser', async () 
     const navDisplay = await page.locator('#mobileNav').evaluate(el => getComputedStyle(el).display);
     assert.equal(navDisplay, 'flex');
     await page.locator('#mobileNav [data-view="write"]').click();
-    await page.locator('#writeView:not(.hidden)').waitFor({ state: 'visible' });
+    await page.waitForTimeout(300);
+    const navigationState = await page.evaluate(() => ({
+      writeHidden: document.querySelector('#writeView').classList.contains('hidden'),
+      activeView: window.activeView || null,
+      navButtonActive: document.querySelector('#mobileNav [data-view="write"]').classList.contains('active')
+    }));
+    assert.equal(navigationState.writeHidden, false,
+      'mobile write navigation did not open the composer; state=' + JSON.stringify(navigationState) +
+      '; pageErrors=' + JSON.stringify(pageErrors));
     const composer = await page.locator('#quickComposePanel').boundingBox();
     assert.ok(composer && composer.width > 300 && composer.x >= 0 && composer.x + composer.width <= 391,
       'composer must fit the 390px mobile viewport');
