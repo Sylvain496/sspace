@@ -171,3 +171,9 @@ test('Public feed embeds poll options through the real Supabase tables and forei
   assert.match(html, /poll_options:post_poll_options!post_poll_options_post_id_fkey\(/);
   assert.match(html, /post_poll_votes!post_poll_votes_option_post_fk\(/);
 });
+
+
+test('Guest feed rendering tolerates a null authenticated user', () => {
+  assert.match(html, /x=>x\.user_id===currentUser\?\.id/);
+  assert.match(html, /v=>v\.user_id===currentUser\?\.id/);
+});
