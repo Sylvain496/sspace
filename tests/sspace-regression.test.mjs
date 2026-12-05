@@ -165,3 +165,9 @@ test('Public feed uses explicit foreign keys for post and comment profile embeds
   assert.match(html, /profiles:profiles!posts_user_id_fkey\(/);
   assert.match(html, /profiles:profiles!comments_user_id_fkey\(/);
 });
+
+
+test('Public feed embeds poll options through the real Supabase tables and foreign keys', () => {
+  assert.match(html, /poll_options:post_poll_options!post_poll_options_post_id_fkey\(/);
+  assert.match(html, /post_poll_votes!post_poll_votes_option_post_fk\(/);
+});
