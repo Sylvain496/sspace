@@ -62,7 +62,7 @@ jobs:
             'supabase/migrations/20261114233000_posts_polls_mentions_media.sql'
           )
           for path in "${required[@]}"; do
-            if ! grep -Eq "(^|/)\${path//./\\.}$" SSPACE-DEPLOYMENT-MANIFEST.txt; then
+            if ! grep -Eq "(^|/)${path//./\\.}$" SSPACE-DEPLOYMENT-MANIFEST.txt; then
               echo "Missing from deployment ZIP: $path"
               exit 1
             fi
