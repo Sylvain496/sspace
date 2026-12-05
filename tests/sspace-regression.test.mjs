@@ -50,8 +50,9 @@ test('LIVE broadcast includes host/cohost publishing and viewer tracking', () =>
   assert.match(html, /ParticipantDisconnected/);
 });
 
-test('PWA service worker registration is present', () => {
+test('PWA service worker registration refreshes the corrected asset cache', () => {
   assert.match(html, /serviceWorker\.register\(['"]\.\/sw\.js['"]/);
+  assert.match((await readFile(new URL('../sw.js', import.meta.url), 'utf8')), /sspace-static-v5/);
 });
 
 test('no obvious privileged Supabase secret is embedded in the frontend', () => {
