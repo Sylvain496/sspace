@@ -46,7 +46,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Package deployable source
-        run: zip -r SSPACE-deploiement.zip index.html manifest.webmanifest sw.js README.md DEPLOYMENT.md supabase android -x 'android/app/build/*'
+        run: zip -r SSPACE-deploiement.zip . -x '.git/*' '*/.git/*' 'android/app/build/*' 'node_modules/*' '*/node_modules/*' '.vercel/*' 'SSPACE-*.zip' 'SSPACE-deploiement.zip'
       - name: Upload deployment bundle
         uses: actions/upload-artifact@v4
         with:
