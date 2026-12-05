@@ -100,3 +100,48 @@ test('HD visual system preserves sharp typography, mobile rendering and reduced-
   assert.match(html, /prefers-reduced-motion:reduce/);
   assert.match(html, /:focus-visible/);
 });
+
+
+test('mobile navigation exists, is bound to real views and is visible on phones', () => {
+  assert.match(html, /id="mobileNav"/);
+  assert.match(html, /id="mobileNav"[\s\S]*?data-view="feed"[\s\S]*?data-view="discover"[\s\S]*?data-view="write"[\s\S]*?data-view="messages"[\s\S]*?data-view="profile"/);
+  assert.match(html, /\.mobile-nav\{position:fixed[\s\S]*?display:flex!important/);
+  assert.match(html, /finishEnterApp\(\)[\s\S]*?\$\('mobileNav'\)\.classList\.remove\('hidden'\)/);
+});
+
+test('guest landing is reachable without authentication and exposes no private actions', () => {
+  assert.match(html, /id="guestExploreButton"/);
+  assert.match(html, /id="guestView" class="guest-view hidden"/);
+  assert.match(html, /id="guestCreateAccount"/);
+  assert.match(html, /id="guestBackToAuth"/);
+  assert.match(html, /guestExploreButton'\)\.onclick/);
+  assert.match(html, /Mode invité en lecture de présentation seulement/);
+  assert.match(html, /guestView'\)\.classList\.add\('hidden'\)/);
+});
+
+test('intro splash is single-run per tab and has one DOM instance', () => {
+  assert.equal((html.match(/id="sspaceIntro"/g) || []).length, 1);
+  assert.match(html, /sessionStorage\.getItem\('sspace_intro_seen'\)/);
+  assert.match(html, /sessionStorage\.setItem\('sspace_intro_seen','1'\)/);
+  assert.match(html, /if\(introPromise\)return introPromise;if\(introPlayed\)return/);
+});
+
+test('Messenger deep link opens the messages view only after app session startup', () => {
+  assert.match(html, /get\('openMessenger'\)==='1'\?'messages':'feed'/);
+  assert.match(html, /if\(!currentUser\)[\s\S]*?Connecte-toi pour accéder aux messages SSPACE/);
+  assert.match(html, /id="mobileMessengerShortcut"/);
+});
+
+test('publication composer is centered and remains full-width on mobile', () => {
+  assert.match(html, /id="quickComposePanel"/);
+  assert.match(html, /#writeView\{width:100%;max-width:860px;margin-inline:auto\}/);
+  assert.match(html, /#writeView #quickComposePanel\{width:100%;margin-inline:auto\}/);
+  assert.match(html, /@media\(max-width:650px\)[\s\S]*?#appView \.layout\{padding-bottom:100px\}/);
+});
+
+test('Samsung/mobile rendering limits expensive effects and supports reduced motion', () => {
+  assert.match(html, /content-visibility:auto/);
+  assert.match(html, /@media\(max-width:650px\) and \(prefers-reduced-motion:no-preference\)/);
+  assert.match(html, /\.avatar,\.online-avatar\{animation:none!important\}/);
+  assert.match(html, /prefers-reduced-motion:reduce/);
+});
