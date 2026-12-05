@@ -103,8 +103,8 @@ test('HD visual system preserves sharp typography, mobile rendering and reduced-
 
 
 test('all literal UI event bindings target existing HTML controls', () => {
-  const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]));
-  const bindings = [...html.matchAll(/\\$\\(['"]([^'"]+)['"]\\)\\.(?:addEventListener|onclick|onsubmit)\\s*(?:\\(|=)/g)];
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
+  const bindings = [...html.matchAll(/\$\(['"]([^'"]+)['"]\)\.(?:addEventListener|onclick|onsubmit)\s*(?:\(|=)/g)];
   const missing = [...new Set(bindings.map(match => match[1]).filter(id => !ids.has(id)))];
   assert.deepEqual(missing, []);
   assert.match(html, /id="liveStopCamera"/);
