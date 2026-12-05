@@ -106,6 +106,7 @@ test('mobile navigation exists, is bound to real views and is visible on phones'
   assert.match(html, /id="mobileNav"/);
   assert.match(html, /id="mobileNav"[\s\S]*?data-view="feed"[\s\S]*?data-view="discover"[\s\S]*?data-view="write"[\s\S]*?data-view="messages"[\s\S]*?data-view="profile"/);
   assert.match(html, /\.mobile-nav\{position:fixed[\s\S]*?display:flex!important/);
+  assert.match(html, /\.mobile-nav\.hidden\{display:none!important\}/);
   assert.match(html, /finishEnterApp\(\)[\s\S]*?\$\('mobileNav'\)\.classList\.remove\('hidden'\)/);
 });
 
