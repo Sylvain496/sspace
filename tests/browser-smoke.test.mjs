@@ -48,14 +48,14 @@ test('SSPACE guest flow and mobile navigation work in a real browser', async () 
       '; pageErrors=' + JSON.stringify(pageErrors));
     const composer = await page.locator('#quickComposePanel').boundingBox();
     assert.ok(composer && composer.width > 300 && composer.x >= 0 && composer.x + composer.width <= 361,
-      'composer must fit the 390px mobile viewport');
+      'composer must fit the 360px mobile viewport');
     assert.equal(await page.locator('#publishQuick').isVisible(), true);
 
-    await page.goto((process.env.SSPACE_TEST_URL || 'http://127.0.0.1:4173/index.html').replace(/index\\.html$/, 'messenger.html'), { waitUntil: 'domcontentloaded' });
+    await page.goto((process.env.SSPACE_TEST_URL || 'http://127.0.0.1:4173/index.html').replace(/index\.html$/, 'messenger.html'), { waitUntil: 'domcontentloaded' });
     await page.locator('#messengerFrame').waitFor({ state: 'visible' });
     await page.frameLocator('#messengerFrame').locator('#authView').waitFor({ state: 'visible', timeout: 30000 });
     assert.match(await page.locator('.brand').first().innerText(), /SSPACE Messenger/i);
-    assert.match(await page.locator('#messengerFrame').getAttribute('src'), /index\\.html\\?openMessenger=1/);
+    assert.match(await page.locator('#messengerFrame').getAttribute('src'), /index\.html\?openMessenger=1/);
 
     assert.deepEqual(pageErrors, [], 'browser runtime must not throw uncaught errors');
   } finally {
