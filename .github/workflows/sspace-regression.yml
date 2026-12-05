@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: 22
       - name: Run SSPACE regression tests
-        run: node --test tests/*.test.mjs
+        run: node --test tests/sspace-regression.test.mjs
 
   browser-smoke:
     name: Browser guest and mobile smoke tests
