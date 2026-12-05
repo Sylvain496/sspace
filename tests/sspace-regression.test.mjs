@@ -126,6 +126,8 @@ test('Point 2 — guest entry is public, read-only and does not create an auth s
   assert.match(html, /if\(guestMode\)return toast\('Connecte-toi pour publier du contenu\.'/);
   assert.match(html, /guest-mode #quickComposePanel/);
   assert.match(html, /guest-mode \.post-actions/);
+  assert.match(html, /guest-mode \.feed-create-actions/);
+  assert.match(html, /guest-mode #salonPanel|guest-mode \.online-banner/);
   assert.doesNotMatch(html, /signInAnonymously\s*\(/);
 });
 
@@ -156,4 +158,10 @@ test('Point 6 — the publication composer remains full-width and touch-usable o
   assert.match(html, /#quickComposePanel \.compose-row\{display:flex;flex-wrap:wrap/);
   assert.match(html, /#quickComposePanel \.compose-row \.btn\{flex:1 1 110px/);
   assert.match(html, /input,textarea,select\{font-size:16px!important/);
+});
+
+
+test('Public feed uses explicit foreign keys for post and comment profile embeds', () => {
+  assert.match(html, /profiles:profiles!posts_user_id_fkey\(/);
+  assert.match(html, /profiles:profiles!comments_user_id_fkey\(/);
 });
