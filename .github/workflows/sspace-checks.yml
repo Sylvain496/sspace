@@ -63,6 +63,10 @@ jobs:
           missing = sorted(set(bindings) - id_set)
           if missing:
               raise SystemExit("UI event bindings target missing HTML IDs: " + ", ".join(missing))
+          selectors = re.findall(r"""\$\(['"]([^'"]+)['"]\)""", source)
+          missing_selectors = sorted(set(selectors) - id_set)
+          if missing_selectors:
+              raise SystemExit("JavaScript references missing HTML IDs: " + ", ".join(missing_selectors))
           scripts = [x for x in checker.inline_scripts if x.strip()]
           if not scripts:
               raise SystemExit("No inline application script found.")
