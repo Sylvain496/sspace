@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 test('SSPACE guest flow and mobile navigation work in a real browser', async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2 });
+    const page = await browser.newPage({ viewport: { width: 360, height: 780 }, isMobile: true, deviceScaleFactor: 3 });
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -47,7 +47,7 @@ test('SSPACE guest flow and mobile navigation work in a real browser', async () 
       'mobile write navigation did not open the composer; state=' + JSON.stringify(navigationState) +
       '; pageErrors=' + JSON.stringify(pageErrors));
     const composer = await page.locator('#quickComposePanel').boundingBox();
-    assert.ok(composer && composer.width > 300 && composer.x >= 0 && composer.x + composer.width <= 391,
+    assert.ok(composer && composer.width > 300 && composer.x >= 0 && composer.x + composer.width <= 361,
       'composer must fit the 390px mobile viewport');
     assert.equal(await page.locator('#publishQuick').isVisible(), true);
 
