@@ -110,3 +110,50 @@ test('Messenger ouvre les conversations dans une seule instance SSPACE', () => {
   assert.doesNotMatch(messenger, /<iframe\b/i);
   assert.match(messenger, /index\.html\?openMessenger=1/);
 });
+
+
+// Six-point V184.4 regression coverage: guest mode, intro, Messenger, Android and mobile UI.
+test('Point 1 — the intro is guarded against duplicate playback', () => {
+  assert.match(html, /if\(introPromise\)return introPromise;if\(introPlayed\)return/);
+  assert.match(html, /void playIntroSplash\(\)\.catch/);
+});
+
+test('Point 2 — guest entry is public, read-only and does not create an auth session', () => {
+  assert.match(html, /id="guestContinueButton"[^>]*>Continuer comme invité/);
+  assert.match(html, /function enterGuestMode\(\)/);
+  assert.match(html, /guestMode=true/);
+  assert.match(html, /if\(guestMode&&view!=='feed'\)/);
+  assert.match(html, /if\(guestMode\)return toast\('Connecte-toi pour publier du contenu\.'/);
+  assert.match(html, /guest-mode #quickComposePanel/);
+  assert.match(html, /guest-mode \.post-actions/);
+  assert.doesNotMatch(html, /signInAnonymously\s*\(/);
+});
+
+test('Point 3 — Messenger stays in the authenticated SSPACE instance', () => {
+  assert.match(html, /const messengerEntry=new URLSearchParams\(location\.search\)\.get\('openMessenger'\)==='1'/);
+  assert.match(html, /if\(typeof showView==='function'&&currentUser\)\{showView\('messages'\)/);
+  assert.doesNotMatch(html, /location\.href='\.\/messenger\.html'/);
+  assert.doesNotMatch(messenger, /<iframe\b/i);
+});
+
+test('Point 4 — Android WebView keeps hardware acceleration and crash recovery', () => {
+  assert.match(android, /FLAG_HARDWARE_ACCELERATED/);
+  assert.match(android, /onRenderProcessGone/);
+  assert.match(android, /webView\.onResume\(\)/);
+  assert.match(android, /webView\.onPause\(\)/);
+  assert.doesNotMatch(android, /WebView\.pauseTimers\(\)/);
+});
+
+test('Point 5 — mobile navigation respects small screens and keyboard viewport', () => {
+  assert.match(html, /@media\(max-width:650px\)/);
+  assert.match(html, /interactive-widget=resizes-content/);
+  assert.match(html, /body\.keyboard-open \.mobile-nav/);
+  assert.match(html, /env\(safe-area-inset-bottom\)/);
+});
+
+test('Point 6 — the publication composer remains full-width and touch-usable on mobile', () => {
+  assert.match(html, /#quickComposePanel\{width:100%;margin:0 0 14px/);
+  assert.match(html, /#quickComposePanel \.compose-row\{display:flex;flex-wrap:wrap/);
+  assert.match(html, /#quickComposePanel \.compose-row \.btn\{flex:1 1 110px/);
+  assert.match(html, /input,textarea,select\{font-size:16px!important/);
+});
