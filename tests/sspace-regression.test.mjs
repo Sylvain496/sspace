@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const android = await readFile(new URL('../android/app/src/main/java/com/sspace/app/MainActivity.java', import.meta.url), 'utf8');
+const messenger = await readFile(new URL('../messenger.html', import.meta.url), 'utf8');
 
 test('SSPACE document and responsive entry point exist', () => {
   assert.match(html, /<!doctype html>/i);
@@ -99,4 +100,13 @@ test('HD visual system preserves sharp typography, mobile rendering and reduced-
   assert.match(html, /@media\(max-width:760px\)/);
   assert.match(html, /prefers-reduced-motion:reduce/);
   assert.match(html, /:focus-visible/);
+});
+
+
+test('Messenger ouvre les conversations dans une seule instance SSPACE', () => {
+  assert.match(html, /const messengerEntry=new URLSearchParams\(location\.search\)\.get\('openMessenger'\)==='1'/);
+  assert.match(html, /showView\('messages'\)/);
+  assert.doesNotMatch(html, /location\.href='\.\/messenger\.html'/);
+  assert.doesNotMatch(messenger, /<iframe\b/i);
+  assert.match(messenger, /index\.html\?openMessenger=1/);
 });
