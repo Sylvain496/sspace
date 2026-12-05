@@ -23,3 +23,30 @@ jobs:
           node-version: 22
       - name: Run SSPACE regression tests
         run: node --test tests/*.test.mjs
+
+  browser-smoke:
+    name: Browser guest and mobile smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Start local SSPACE server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/sspace-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/sspace-http.log
+          exit 1
+      - name: Run real-browser smoke tests
+        run: node --test tests/browser-smoke.test.mjs
