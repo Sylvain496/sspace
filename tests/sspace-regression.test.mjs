@@ -177,3 +177,10 @@ test('Guest feed rendering tolerates a null authenticated user', () => {
   assert.match(html, /x=>x\.user_id===currentUser\?\.id/);
   assert.match(html, /v=>v\.user_id===currentUser\?\.id/);
 });
+
+
+test('Guest feed selects only tables exposed to anon read policies', () => {
+  assert.match(html, /const feedSelection=guestMode\?/);
+  assert.match(html, /const hashtagSelection=guestMode\?/);
+  assert.doesNotMatch(html, /feedSelection=guestMode\?[^;]*post_poll_options/);
+});
