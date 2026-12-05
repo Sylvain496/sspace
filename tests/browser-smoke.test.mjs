@@ -12,6 +12,12 @@ test('SSPACE guest flow and mobile navigation work in a real browser', async () 
     await page.goto(process.env.SSPACE_TEST_URL || 'http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
     await page.locator('#guestExploreButton').waitFor({ state: 'visible', timeout: 30000 });
 
+    await page.evaluate(async () => { await window.playIntroSplash(); });
+    assert.equal(await page.locator('#sspaceIntro').evaluate(el => el.classList.contains('hidden')), true);
+    await page.evaluate(async () => { await window.playIntroSplash(); });
+    assert.equal(await page.locator('#sspaceIntro').evaluate(el => el.classList.contains('hidden')), true,
+      'intro must not replay in the same browser tab');
+
     await page.locator('#guestExploreButton').click();
     await page.locator('#guestView:not(.hidden)').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#guestView .guest-grid article').count(), 4);
