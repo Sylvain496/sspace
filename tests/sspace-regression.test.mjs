@@ -50,7 +50,7 @@ test('LIVE broadcast includes host/cohost publishing and viewer tracking', () =>
   assert.match(html, /ParticipantDisconnected/);
 });
 
-test('PWA service worker registration refreshes the corrected asset cache', () => {
+test('PWA service worker registration refreshes the corrected asset cache', async () => {
   assert.match(html, /serviceWorker\.register\(['"]\.\/sw\.js['"]/);
   assert.match((await readFile(new URL('../sw.js', import.meta.url), 'utf8')), /sspace-static-v5/);
 });
