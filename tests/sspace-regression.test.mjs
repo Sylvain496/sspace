@@ -102,6 +102,15 @@ test('HD visual system preserves sharp typography, mobile rendering and reduced-
 });
 
 
+test('all literal UI event bindings target existing HTML controls', () => {
+  const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]));
+  const bindings = [...html.matchAll(/\\$\\(['"]([^'"]+)['"]\\)\\.(?:addEventListener|onclick|onsubmit)\\s*(?:\\(|=)/g)];
+  const missing = [...new Set(bindings.map(match => match[1]).filter(id => !ids.has(id)))];
+  assert.deepEqual(missing, []);
+  assert.match(html, /id="liveStopCamera"/);
+  assert.match(html, /id="settingsEditPrivate"/);
+});
+
 test('mobile navigation exists, is bound to real views and is visible on phones', () => {
   assert.match(html, /id="mobileNav"/);
   assert.match(html, /id="mobileNav"[\s\S]*?data-view="feed"[\s\S]*?data-view="discover"[\s\S]*?data-view="write"[\s\S]*?data-view="messages"[\s\S]*?data-view="profile"/);
