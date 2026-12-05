@@ -47,6 +47,27 @@ jobs:
           if-no-files-found: error
       - name: Package deployable source
         run: zip -r SSPACE-deploiement.zip . -x '.git/*' '*/.git/*' 'android/app/build/*' 'node_modules/*' '*/node_modules/*' '.vercel/*' '*.zip'
+      - name: Verify deployment bundle contents
+        run: |
+          unzip -Z1 SSPACE-deploiement.zip > SSPACE-DEPLOYMENT-MANIFEST.txt
+          required=(
+            'index.html'
+            'messenger.html'
+            'modules.html'
+            'sw.js'
+            'manifest.webmanifest'
+            'android/app/build.gradle'
+            'android/app/src/main/java/com/sspace/app/MainActivity.java'
+            'supabase/migrations/20261114180000_chat_media_presence.sql'
+            'supabase/migrations/20261114233000_posts_polls_mentions_media.sql'
+          )
+          for path in "${required[@]}"; do
+            if ! grep -Eq "(^|/)\${path//./\\.}$" SSPACE-DEPLOYMENT-MANIFEST.txt; then
+              echo "Missing from deployment ZIP: $path"
+              exit 1
+            fi
+          done
+          echo "Deployment ZIP contains all required web, Messenger, modules, Android and Supabase source files."
       - name: Upload deployment bundle
         uses: actions/upload-artifact@v4
         with:
